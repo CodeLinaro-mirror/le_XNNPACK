@@ -113,7 +113,7 @@ xnn_init_bf16_sqr_config();
 XNN_INTERNAL const struct xnn_unary_elementwise_config*
 xnn_init_f16_abs_config();
 XNN_INTERNAL const struct xnn_unary_elementwise_config*
-xnn_init_f16_approxgelu_config();
+xnn_init_f16_approxgelu_config(uint32_t flags);
 XNN_INTERNAL const struct xnn_unary_elementwise_config*
 xnn_init_f16_clamp_config();
 XNN_INTERNAL const struct xnn_unary_elementwise_config*
@@ -145,7 +145,7 @@ xnn_init_f16_rndu_config();
 XNN_INTERNAL const struct xnn_unary_elementwise_config*
 xnn_init_f16_rndz_config();
 XNN_INTERNAL const struct xnn_unary_elementwise_config*
-xnn_init_f16_rsqrt_config();
+xnn_init_f16_rsqrt_config(uint32_t flags);
 XNN_INTERNAL const struct xnn_unary_elementwise_config*
 xnn_init_f16_sigmoid_config();
 XNN_INTERNAL const struct xnn_unary_elementwise_config*
@@ -155,9 +155,9 @@ xnn_init_f16_sine_config();
 XNN_INTERNAL const struct xnn_unary_elementwise_config*
 xnn_init_f16_sqr_config();
 XNN_INTERNAL const struct xnn_unary_elementwise_config*
-xnn_init_f16_sqrt_config();
+xnn_init_f16_sqrt_config(uint32_t flags);
 XNN_INTERNAL const struct xnn_unary_elementwise_config*
-xnn_init_f16_tanh_config();
+xnn_init_f16_tanh_config(uint32_t flags);
 XNN_INTERNAL const struct xnn_unary_elementwise_config*
 xnn_init_bf16_to_f32_cvt_config();
 XNN_INTERNAL const struct xnn_unary_elementwise_config*
@@ -254,8 +254,10 @@ xnn_init_xx_copy_config();
 XNN_INTERNAL const struct xnn_reduce_config* xnn_init_bf16_rmax_config();
 XNN_INTERNAL const struct xnn_reduce_config* xnn_init_bf16_rminmax_config();
 XNN_INTERNAL const struct xnn_reduce_config* xnn_init_bf16_rmin_config();
-XNN_INTERNAL const struct xnn_reduce_config* xnn_init_f16_f32acc_rsum_config();
-XNN_INTERNAL const struct xnn_reduce_config* xnn_init_f16_f32acc_rsum2_config();
+XNN_INTERNAL const struct xnn_reduce_config* xnn_init_f16_f32acc_rsum_config(
+    uint32_t flags);
+XNN_INTERNAL const struct xnn_reduce_config* xnn_init_f16_f32acc_rsum2_config(
+    uint32_t flags);
 XNN_INTERNAL const struct xnn_reduce_config* xnn_init_f16_rmax_config();
 XNN_INTERNAL const struct xnn_reduce_config* xnn_init_f16_rminmax_config();
 XNN_INTERNAL const struct xnn_reduce_config* xnn_init_f16_rmin_config();
@@ -487,7 +489,7 @@ XNN_INTERNAL const struct xnn_vmulcaddc_config* xnn_init_f16_vmulcaddc_config();
 XNN_INTERNAL const struct xnn_vmulcaddc_config* xnn_init_f32_vmulcaddc_config();
 
 XNN_INTERNAL const struct xnn_raddstoreexpminusmax_config*
-xnn_init_f16_raddstoreexpminusmax_config();
+xnn_init_f16_raddstoreexpminusmax_config(uint32_t flags);
 XNN_INTERNAL const struct xnn_raddstoreexpminusmax_config*
 xnn_init_f32_raddstoreexpminusmax_config(uint32_t flags);
 

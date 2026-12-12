@@ -126,6 +126,13 @@ bool IsValid(const Config* config) {
     }                                                              \
   } break
 
+#define XNN_OP_ACTION_CASE_FLAGS(prefix, op, impl)         \
+  case xnn_##prefix##_##op: {                              \
+    if (IsValid(xnn_init_f16_##impl##_config(flags))) {    \
+      return OpAction::kTransparent;                       \
+    }                                                      \
+  } break
+
 // Is this op supported when fp16 hardware is missing (allow-list).
 OpAction GetOpActionFp16(const xnn_subgraph_t subgraph, const xnn_node& node,
                          uint32_t flags) {
@@ -135,7 +142,7 @@ OpAction GetOpActionFp16(const xnn_subgraph_t subgraph, const xnn_node& node,
         XNN_OP_ACTION_CASE(unary, abs);
         XNN_OP_ACTION_CASE(unary, clamp);
         XNN_OP_ACTION_CASE(unary, elu);
-        XNN_OP_ACTION_CASE(unary, approxgelu);
+        XNN_OP_ACTION_CASE_FLAGS(unary, approxgelu, approxgelu);
         XNN_OP_ACTION_CASE(unary, cosine);
         XNN_OP_ACTION_CASE(unary, exp);
         XNN_OP_ACTION_CASE(unary, gelu);
@@ -146,9 +153,9 @@ OpAction GetOpActionFp16(const xnn_subgraph_t subgraph, const xnn_node& node,
         XNN_OP_ACTION_CASE(unary, sigmoid);
         XNN_OP_ACTION_CASE(unary, sine);
         XNN_OP_ACTION_CASE(unary, square, sqr);
-        XNN_OP_ACTION_CASE(unary, square_root, sqrt);
-        XNN_OP_ACTION_CASE(unary, tanh);
-        XNN_OP_ACTION_CASE(unary, reciprocal_square_root, rsqrt);
+        XNN_OP_ACTION_CASE_FLAGS(unary, square_root, sqrt);
+        XNN_OP_ACTION_CASE_FLAGS(unary, tanh, tanh);
+        XNN_OP_ACTION_CASE_FLAGS(unary, reciprocal_square_root, rsqrt);
         XNN_OP_ACTION_CASE(unary, ceiling, rndu);
         XNN_OP_ACTION_CASE(unary, floor, rndd);
         XNN_OP_ACTION_CASE(unary, bankers_rounding, rndne);
@@ -187,7 +194,13 @@ OpAction GetOpActionFp16(const xnn_subgraph_t subgraph, const xnn_node& node,
       break;
 
       XNN_OP_ACTION_CASE(node_type, silu);
-      XNN_OP_ACTION_CASE(node_type, softmax, rmax, raddstoreexpminusmax, vmul);
+    case xnn_node_type_softmax: {
+      if (IsValid(xnn_init_f16_rmax_config()) &&
+          IsValid(xnn_init_f16_raddstoreexpminusmax_config(flags)) &&
+          IsValid(xnn_init_f16_vmul_config())) {
+        return OpAction::kTransparent;
+      }
+    } break;
       XNN_OP_ACTION_CASE(node_type, static_resize_bilinear_2d, ibilinear,
                          ibilinear_chw);
       XNN_OP_ACTION_CASE(node_type, rope, cmul);
@@ -195,18 +208,18 @@ OpAction GetOpActionFp16(const xnn_subgraph_t subgraph, const xnn_node& node,
       XNN_OP_ACTION_CASE(node_type, global_average_pooling_1d, avgpool);
       XNN_OP_ACTION_CASE(node_type, global_average_pooling_2d, avgpool);
       XNN_OP_ACTION_CASE(node_type, max_pooling_2d, maxpool);
-      XNN_OP_ACTION_CASE(node_type, static_mean, f32acc_rsum);
-      XNN_OP_ACTION_CASE(node_type, static_sum, f32acc_rsum);
+      XNN_OP_ACTION_CASE_FLAGS(node_type, static_mean, f32acc_rsum);
+      XNN_OP_ACTION_CASE_FLAGS(node_type, static_sum, f32acc_rsum);
     case xnn_node_type_static_mean_squared:
     case xnn_node_type_static_sum_squared:
-      if (IsValid(xnn_init_f16_f32acc_rsum2_config()) &&
+      if (IsValid(xnn_init_f16_f32acc_rsum2_config(flags)) &&
           (subgraph->values[node.outputs[0]].datatype == xnn_datatype_fp32 ||
            IsValid(xnn_init_f32_to_f16_cvt_config()))) {
         return OpAction::kTransparent;
       }
       break;
-      XNN_OP_ACTION_CASE(node_type, global_sum_pooling_1d, f32acc_rsum);
-      XNN_OP_ACTION_CASE(node_type, global_sum_pooling_2d, f32acc_rsum);
+      XNN_OP_ACTION_CASE_FLAGS(node_type, global_sum_pooling_1d, f32acc_rsum);
+      XNN_OP_ACTION_CASE_FLAGS(node_type, global_sum_pooling_2d, f32acc_rsum);
       XNN_OP_ACTION_CASE(node_type, static_reduce_max, rmax);
       XNN_OP_ACTION_CASE(node_type, static_reduce_min, rmin);
     case xnn_node_type_fully_connected:
