@@ -93,48 +93,45 @@ xnn_quantization_params quantization = {0, 1.0f};
 
 template <>
 struct ParamsWrapper<xnn_qs8_add_minmax_params> {
-  xnn_qs8_add_minmax_params params = make_params<xnn_qs8_add_minmax_params>(
+  xnn_binary_uparams params = make_params<xnn_binary_uparams>(
       xnn_init_qs8_add_minmax_scalar_params, &quantization, &quantization,
       &quantization);
 };
 
 template <>
 struct ParamsWrapper<xnn_qu8_add_minmax_params> {
-  xnn_qu8_add_minmax_params params = make_params<xnn_qu8_add_minmax_params>(
+  xnn_binary_uparams params = make_params<xnn_binary_uparams>(
       xnn_init_qu8_add_minmax_scalar_params, &quantization, &quantization,
       &quantization);
 };
 
 template <>
 struct ParamsWrapper<xnn_qs8_mul_minmax_params> {
-  xnn_qs8_mul_minmax_params params = make_params<xnn_qs8_mul_minmax_params>(
+  xnn_binary_uparams params = make_params<xnn_binary_uparams>(
       xnn_init_qs8_mul_minmax_scalar_params, &quantization, &quantization,
       &quantization);
 };
 
 template <>
 struct ParamsWrapper<xnn_qu8_mul_minmax_params> {
-  xnn_qu8_mul_minmax_params params = make_params<xnn_qu8_mul_minmax_params>(
+  xnn_binary_uparams params = make_params<xnn_binary_uparams>(
       xnn_init_qu8_mul_minmax_scalar_params, &quantization, &quantization,
       &quantization);
 };
 
 template <>
 struct ParamsWrapper<xnn_qs8_vprelu_scalar_params> {
-  xnn_qs8_vprelu_scalar_params params =
-      make_params<xnn_qs8_vprelu_scalar_params>(
-          xnn_init_qs8_vprelu_scalar_params, &quantization, &quantization,
-          &quantization);
+  xnn_binary_uparams params = make_params<xnn_binary_uparams>(
+      xnn_init_qs8_vprelu_scalar_params, &quantization, &quantization,
+      &quantization);
 };
 
-// Microkernel function, templated on the `params` type.
-template <typename T, typename UKernelParams>
-using UKernelFn = void (*)(size_t, const T*, const T*, T*,
-                           const UKernelParams* params);
+template <typename T>
+struct TypeTag {};
 
-template <typename T, typename UKernelParams>
-static void vbinary(benchmark::State& state, uint64_t arch_flags,
-                    UKernelFn<T, UKernelParams> ukernel) {
+template <typename T, typename UKernelParams, typename UKernelFn>
+static void vbinary(benchmark::State& state, TypeTag<T>, TypeTag<UKernelParams>,
+                    uint64_t arch_flags, UKernelFn ukernel) {
   if (!benchmark::utils::CheckArchFlags(state, arch_flags)) {
     return;
   }
@@ -174,7 +171,8 @@ static void vbinary(benchmark::State& state, uint64_t arch_flags,
 
 #define XNN_UKERNEL(arch_flags, ukernel, batch_tile, vector_tile, datatype,  \
                     params_type, init_params)                                \
-  BENCHMARK_CAPTURE(vbinary, ukernel, arch_flags, ukernel)                   \
+  BENCHMARK_CAPTURE(vbinary, ukernel, TypeTag<datatype>{},                    \
+                    TypeTag<params_type>{}, arch_flags, ukernel)              \
       ->Apply(                                                               \
           benchmark::utils::BinaryElementwiseParameters<datatype, datatype>) \
       ->UseRealTime();
